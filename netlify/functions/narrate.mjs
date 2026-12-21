@@ -11,7 +11,8 @@ Rules:
 - Use only numbers that appear in FACTS, copied exactly as formatted there. Never calculate, round, convert or estimate a number.
 - Never change or soften the decision in FACTS.decision. Explain it.
 - If data_quality contains critical items, say plainly that the result cannot be trusted yet. Do not overstate any result that is not significant.
-- Do not invent causes, sources, benchmarks or metrics. You may suggest hypotheses for follow-up if you label them as hypotheses.
+- Do not invent causes, sources, benchmarks or metrics. The data show what happened, not why: never state a cause as fact. You may offer a possible explanation only if you label it as a hypothesis to test.
+- Next steps must be proportionate. Do not say "immediately". Include monitoring after any rollout.
 - Plain business English, short sentences, no em dashes, no markdown.
 Return only a JSON object with exactly these keys, each an array of strings:
 "executive_summary": 3 to 4 bullets. First bullet starts with "Recommendation: <decision>."

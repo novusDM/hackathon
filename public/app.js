@@ -36,7 +36,7 @@
   function askAI(f) {
     return fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ facts: f.llmFacts }) }).then(r => r.json()).then(j => {
       if (!j || !j.narrative) return { error: (j && j.error) || 'no response' };
-      const v = TRA.verifyNarrative(j.narrative, f); return { result: v.accepted ? v : null, checks: v.checks, accepted: v.accepted, model: j.model };
+      if (j.model) { state.aiModel = j.model; aiNote(); } const v = TRA.verifyNarrative(j.narrative, f); return { result: v.accepted ? v : null, checks: v.checks, accepted: v.accepted, model: j.model };
     }).catch(e => ({ error: e.message }));
   }
   function render(f) {
