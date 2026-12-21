@@ -38,10 +38,13 @@ Deploy: connect this repo to Netlify. `netlify.toml` sets everything. Add `ANTHR
 
 ## Inputs it accepts
 
-- Workbook with a results sheet and a brief sheet (the hackathon format), any number of experiments.
-- A single CSV of results, daily or aggregated, with or without a device column.
-- Brief as a sheet, as pasted `Key: value` text, or missing (the report says what was inferred).
-- Column names are matched by alias (for example visitors, users or sessions).
+| Input | Formats |
+|---|---|
+| Test results | XLSX, XLS, CSV (also XLSM, ODS, TSV). Daily or aggregated, one or many experiments per file |
+| Test brief | A sheet in the workbook, a DOCX or TXT file, or the on-screen form (all fields from section 5.1 of the challenge: name, objective, hypothesis, audience, traffic allocation, variant descriptions, dates, platform, device, region) |
+| Output | DOCX (PDF through the browser print button) |
+
+Required columns: variant, visitors, conversions. Column names are matched by alias (for example visitors, users or sessions). A missing brief or metric is reported, not guessed. The site also has a **Submission pack** tab with every deliverable in one place.
 
 ## Report structure (identical every run)
 

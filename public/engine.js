@@ -140,7 +140,7 @@
   const BRIEF_ALIAS = {
     test_id: ['test_id', 'experiment_id', 'id'], test_name: ['test_name', 'name', 'experiment_name', 'title'], objective: ['objective', 'goal'], hypothesis: ['hypothesis'],
     audience: ['audience', 'target_audience', 'segment'], test_type: ['test_type', 'type'], variants: ['variants', 'variant_descriptions'], planned_split: ['planned_split', 'traffic_allocation', 'split', 'traffic_split'],
-    start_date: ['start_date', 'start'], end_date: ['end_date', 'end'], primary_metric: ['primary_metric'], secondary_metrics: ['secondary_metrics'], confidence_level: ['confidence_level', 'confidence'], min_lift: ['minimum_practical_lift', 'min_practical_lift', 'min_lift', 'minimum_lift', 'practical_threshold'], notes: ['notes', 'key_details', 'details']
+    start_date: ['start_date', 'start'], end_date: ['end_date', 'end'], primary_metric: ['primary_metric'], secondary_metrics: ['secondary_metrics'], confidence_level: ['confidence_level', 'confidence'], min_lift: ['minimum_practical_lift', 'min_practical_lift', 'min_lift', 'minimum_lift', 'practical_threshold'], notes: ['notes', 'key_details', 'details'], platform: ['platform', 'testing_platform', 'tool'], device_scope: ['device', 'devices', 'device_scope'], region: ['region', 'regions', 'market', 'geo', 'geography']
   };
   const normKey = s => String(s == null ? '' : s).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   function mapCols(header, alias) { const m = {}; const keys = header.map(normKey); for (const k in alias) { const i = keys.findIndex(h => alias[k].includes(h)); if (i >= 0) m[k] = i; } return m; }
@@ -190,7 +190,7 @@
     if (!dataFound) throw new Error('No results table found. Expected columns for variant, visitors and conversions.');
     const tb = parseBriefText(briefText);
     const ids = [...new Set(rows.map(r => r.test_id))];
-    if (tb) { if (tb.start_date) tb.start_date = toDate(tb.start_date); if (tb.end_date) tb.end_date = toDate(tb.end_date); if (!tb.test_id) tb.test_id = ids.length === 1 ? ids[0] : null; if (tb.test_id) { briefs = briefs.filter(b => b.test_id !== tb.test_id); briefs.push(tb); } }
+    if (tb) { if (tb.start_date) tb.start_date = toDate(tb.start_date); if (tb.end_date) tb.end_date = toDate(tb.end_date); if (!tb.test_id) tb.test_id = ids.length === 1 ? ids[0] : null; if (tb.test_id) { const ex = briefs.find(b => b.test_id === tb.test_id) || {}; briefs = briefs.filter(b => b.test_id !== tb.test_id); briefs.push(Object.assign({}, ex, tb)); } }
     if (briefs.length === 1 && !briefs[0].test_id && ids.length === 1) briefs[0].test_id = ids[0];
     const tests = ids.map(id => ({ test_id: id, brief: briefs.find(b => b.test_id === id) || null, rows: rows.filter(r => r.test_id === id) }));
     return { tests, notes };
@@ -452,7 +452,7 @@
     B.push({ type: 'verdict', tone, label: 'RECOMMENDATION: ' + DECISION_TEXT[f.decision].toUpperCase(), text: f.rationale });
     h('1. Executive Summary'); ul(n.executive_summary);
     h('2. Experiment Overview');
-    table(['Item', 'Detail'], [['Test ID', f.test_id], ['Test name', b.test_name || 'Not provided'], ['Objective', b.objective || 'Not provided'], ['Hypothesis', b.hypothesis || 'Not provided'], ['Audience', b.audience || 'Not provided'], ['Test type', b.test_type || (f.multi ? 'Multivariate' : 'A/B')], ['Variants', f.briefVariants.length ? f.briefVariants.map(v => v.name + (v.desc ? ': ' + v.desc : '')).join('\n') : f.variants.join(', ') + ' (inferred from data)'], ['Planned traffic split', b.planned_split || 'Not provided (equal split assumed)'], ['Test duration', f.hasDates ? f.start + ' to ' + f.end + ' (' + f.nDays + ' days)' : 'Not provided'], ['Devices in data', f.devices.join(', ')], ['Primary metric', b.primary_metric || 'Conversion rate'], ['Secondary metrics', b.secondary_metrics || 'Not provided'], ['Confidence level', f.confLabel], ['Minimum practical lift', F.pct(f.minLift, 1) + ' relative (a significant result below this is not recommended for rollout)'], ['Brief notes', b.notes || 'None']], [26, 74]);
+    table(['Item', 'Detail'], [['Test ID', f.test_id], ['Test name', b.test_name || 'Not provided'], ['Objective', b.objective || 'Not provided'], ['Hypothesis', b.hypothesis || 'Not provided'], ['Audience', b.audience || 'Not provided'], ['Test type', b.test_type || (f.multi ? 'Multivariate' : 'A/B')], ['Variants', f.briefVariants.length ? f.briefVariants.map(v => v.name + (v.desc ? ': ' + v.desc : '')).join('\n') : f.variants.join(', ') + ' (inferred from data)'], ['Planned traffic split', b.planned_split || 'Not provided (equal split assumed)'], ['Test duration', f.hasDates ? f.start + ' to ' + f.end + ' (' + f.nDays + ' days)' : 'Not provided'], ['Platform', b.platform || 'Not provided'], ['Device scope', b.device_scope || 'Not provided'], ['Region', b.region || 'Not provided'], ['Devices in data', f.devices.join(', ')], ['Primary metric', b.primary_metric || 'Conversion rate'], ['Secondary metrics', b.secondary_metrics || 'Not provided'], ['Confidence level', f.confLabel], ['Minimum practical lift', F.pct(f.minLift, 1) + ' relative (a significant result below this is not recommended for rollout)'], ['Brief notes', b.notes || 'None']], [26, 74]);
     h('3. Performance Summary');
     p('Totals per variant across the full test, after the data-quality treatments listed in section 8. "n/a" means the metric was not tracked for this test.');
     table(['Metric'].concat(f.variants), [['Visitors'].concat(f.variants.map(v => F.int(f.agg[v].visitors))), ['Conversions'].concat(f.variants.map(v => F.int(f.agg[v].conversions))), ['Conversion rate (primary)'].concat(f.variants.map(v => F.pct(f.agg[v].cr))), ['Add-to-cart rate'].concat(f.variants.map(v => F.pct(f.agg[v].atc))), ['Bounce rate'].concat(f.variants.map(v => F.pct(f.agg[v].bounce))), ['Avg. session time (sec)'].concat(f.variants.map(v => F.num(f.agg[v].avg_session))), ['Revenue'].concat(f.variants.map(v => f.agg[v].rev_den ? F.usd(f.agg[v].revenue) : 'n/a')), ['Revenue per visitor'].concat(f.variants.map(v => F.usd(f.agg[v].rpv))), ['Average order value'].concat(f.variants.map(v => F.usd(f.agg[v].aov)))], [34].concat(f.variants.map(() => 66 / f.variants.length)), { boldRow: 2 });
@@ -488,5 +488,5 @@
     return B;
   }
 
-  return { VERSION, ingest, analyze, buildReport, charts, verifyNarrative, parseCsv, parseBriefText, F, DECISION_TEXT, stats: { normCdf, normInv, propTest, pairedT, srmTest, holm, powerInfo, chi2Sf, tTwoSidedP, tCrit } };
+  return { VERSION, toDate, canonVariant, ingest, analyze, buildReport, charts, verifyNarrative, parseCsv, parseBriefText, F, DECISION_TEXT, stats: { normCdf, normInv, propTest, pairedT, srmTest, holm, powerInfo, chi2Sf, tTwoSidedP, tCrit } };
 });

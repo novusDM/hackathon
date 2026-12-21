@@ -43,7 +43,16 @@ td:first-child{font-weight:600}tr:nth-child(odd) td{background:#fbfaf8}tr.hl td{
 td.CRITICAL{background:#fee2e2!important}td.WARNING{background:#fef3c7!important}td.INFO{background:#e0f2fe!important}td.OK,td.PASS{background:#dcfce7!important}td.FAIL{background:#fee2e2!important}
 figure{margin:12px 0;text-align:center}figure svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}figcaption{font-size:12px;color:var(--mut);font-style:italic}
 .note{font-size:13px;color:var(--mut)}.hide{display:none}.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
-li{margin:5px 0}footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 28px}
+li{margin:5px 0}
+.tabs{max-width:1060px;margin:14px auto -26px;display:flex;gap:6px}.tabs button{background:rgba(255,255,255,.12);color:#fff;border-radius:10px 10px 0 0;box-shadow:none;padding:10px 16px;border:1px solid rgba(255,255,255,.25);border-bottom:0}.tabs button.on{background:var(--or);color:#2b2c2e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.grid .wide{grid-column:1/-1}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--ch);text-transform:uppercase;letter-spacing:.05em}label.f input,label.f textarea{display:block;width:100%;margin-top:4px;min-height:0;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:14px;font-weight:400;text-transform:none;letter-spacing:0}label.f textarea{min-height:58px}
+details.brief{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:#fbfaf8}details.brief summary{font-weight:700;cursor:pointer}
+button.sm{padding:8px 12px;font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.doc h3{color:var(--ch2);font-size:18px;margin:0 0 8px;padding-left:10px;border-left:5px solid var(--or)}.doc h4{margin:14px 0 4px}.doc pre{background:#2b2c2e;color:#f6f4f1;padding:12px;border-radius:10px;overflow-x:auto;font-size:13px}.doc a{color:#b45f06;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}.flow div{flex:1;min-width:120px;background:#fff3e2;border:1px solid var(--or);border-radius:10px;padding:8px 10px;font-size:12.5px}.flow div b{display:block;font-size:13px}.flow div.ai{background:#eef2ff;border-color:#6366f1}
+.req{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}.must{background:#fee2e2;color:#991b1b}.nice{background:#e0f2fe;color:#075985}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 28px}
 @media(max-width:560px){.logo{width:58px;height:58px}header h1{font-size:21px}}
 @media print{header,.card:not(#report),.sticky,footer,.kpis{display:none!important}body{background:#fff}#report{border:0;box-shadow:none}}
 </style>
@@ -58,17 +67,42 @@ li{margin:5px 0}footer{text-align:center;color:var(--mut);font-size:12px;padding
       <div class="pills"><span class="pill">Every number computed by code</span><span class="pill">Data problems flagged, never hidden</span><span class="pill">AI wording fact-checked</span></div>
     </div>
   </div>
+  <div class="tabs"><button data-tab="agent" class="on">Agent</button><button data-tab="submit">Submission pack</button></div>
 </header>
 <main>
+<section id="tabAgent">
   <div class="card">
     <h2><i>1</i>Input</h2>
     <div class="row">
-      <div id="drop">Drop or tap to choose a results file (XLSX or CSV). A brief sheet inside the workbook is picked up automatically.</div>
+      <div id="drop">Drop or tap to choose files.<br><b>Results:</b> XLSX, XLS or CSV. <b>Brief:</b> a sheet in the workbook, a DOCX or TXT file, or the form below.</div>
       <button id="sample">Use hackathon sample data</button>
     </div>
-    <input type="file" id="file" accept=".xlsx,.xls,.csv" class="hide">
-    <textarea id="brief" placeholder="Optional test brief as text, one item per line. Example:&#10;Test name: Checkout button redesign&#10;Hypothesis: A larger button will raise completion&#10;Variants: Control: current button | Variant B: larger button&#10;Planned split: 50/50&#10;Start date: 2025-09-01&#10;End date: 2025-09-28&#10;Confidence level: 95%"></textarea>
-    <div class="row" style="margin-top:10px"><label class="note" for="minlift">Minimum practical lift to recommend rollout (%):</label><input id="minlift" type="number" min="0" step="0.5" value="2" style="width:80px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit"><button id="trap" class="ghost">Try the trap: a "winner" with a broken traffic split</button></div>
+    <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.tsv,.docx,.txt,.md" multiple class="hide">
+    <input type="file" id="briefFile" accept=".docx,.txt,.md" class="hide">
+    <div class="row" style="margin-top:10px"><label class="note" for="minlift">Minimum practical lift to recommend rollout (%):</label><input id="minlift" type="number" min="0" step="0.5" value="2" style="width:80px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit"><button id="trap" class="ghost sm">Try the trap: a "winner" with a broken traffic split</button></div>
+    <div class="chips" style="margin-top:12px"><span class="note">Example briefs:</span><button class="ghost sm" data-preset="checkout">Checkout button</button><button class="ghost sm" data-preset="signup">Sign-up form</button><button class="ghost sm" data-preset="pricing">Pricing page</button><button class="ghost sm" id="briefUpload">Upload brief (DOCX / TXT)</button></div>
+    <details class="brief" id="briefForm">
+      <summary>Test brief fields: view, type or edit (optional if the workbook has a brief sheet)</summary>
+      <p class="note" id="briefFor">Type the brief, upload one, or start from an example. Any field left blank is taken from the workbook or inferred from the data.</p>
+      <div class="grid">
+        <label class="f">Test name<input id="b_test_name"></label>
+        <label class="f">Objective<input id="b_objective"></label>
+        <label class="f wide">Hypothesis<textarea id="b_hypothesis"></textarea></label>
+        <label class="f">Target audience / segment<input id="b_audience"></label>
+        <label class="f">Traffic allocation<input id="b_planned_split" placeholder="50/50"></label>
+        <label class="f wide">Control description<input id="b_control" placeholder="Current experience"></label>
+        <label class="f wide">Variant descriptions (one per line)<textarea id="b_variants" placeholder="Variant B: larger button&#10;Variant C: video hero"></textarea></label>
+        <label class="f">Start date<input id="b_start_date" type="date"></label>
+        <label class="f">End date<input id="b_end_date" type="date"></label>
+        <label class="f">Platform<input id="b_platform" placeholder="Web, testing tool"></label>
+        <label class="f">Device<input id="b_device_scope" placeholder="Desktop, mobile, tablet"></label>
+        <label class="f">Region<input id="b_region" placeholder="United States"></label>
+        <label class="f">Primary metric<input id="b_primary_metric" placeholder="Conversion rate"></label>
+        <label class="f">Secondary metrics<input id="b_secondary_metrics"></label>
+        <label class="f">Confidence level<input id="b_confidence_level" placeholder="95%"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="applyBrief" class="sm">Apply brief and rebuild report</button><button id="clearBrief" class="ghost sm">Clear form</button><span class="note" id="briefNote">Leave dates blank to use the dates in the data.</span></div>
+    </details>
     <p class="note" id="status">No file loaded.</p>
   </div>
 
@@ -88,6 +122,123 @@ li{margin:5px 0}footer{text-align:center;color:var(--mut);font-size:12px;padding
     <div class="kpis" id="kpis"></div>
     <div class="card" id="report"></div>
   </div>
+</section>
+<section id="tabSubmit" class="hide doc">
+  <div class="card">
+    <h3>Submission pack</h3>
+    <p>Everything the submission requirements ask for, in one place. Team entry: <b>Test Reporting Agent</b>, an agent that turns raw A/B or multivariate test data into a standardized, decision-ready Word report.</p>
+    <div class="tw"><table>
+      <tr><th>Deliverable</th><th>Priority</th><th>Where it is</th></tr>
+      <tr><td>Working solution</td><td>Must have</td><td>This site (Agent tab) and the code repository, section 1 below</td></tr>
+      <tr><td>Sample reports</td><td>Good to have</td><td>Six generated reports, two with data issues, section 2</td></tr>
+      <tr><td>Architecture overview</td><td>Good to have</td><td>Section 3</td></tr>
+      <tr><td>Demo</td><td>Good to have</td><td>Live demo on this site, walkthrough script in section 4</td></tr>
+      <tr><td>Summary note</td><td>Good to have</td><td>Section 5</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>1. Working solution <span class="req must">Must have</span></h3>
+    <p><b>Run it with no setup:</b> open the <a href="#" onclick="document.querySelector('[data-tab=agent]').click();return false">Agent tab</a>, tap <b>Use hackathon sample data</b>, pick an experiment, tap <b>Download this report (DOCX)</b>. To use your own data, drop a results file on the input box.</p>
+    <p><b>Live site:</b> <a href="https://iquantihackathon.netlify.app/">https://iquantihackathon.netlify.app/</a><br><b>Source code:</b> <a href="https://github.com/novusDM/hackathon">https://github.com/novusDM/hackathon</a></p>
+    <h4>Run it locally</h4>
+<pre>git clone https://github.com/novusDM/hackathon
+cd hackathon
+npm install
+node cli.js                              # four sample experiments -> reports/*.docx
+node cli.js path/to/data.xlsx --out out  # your own workbook
+node cli.js data.csv --brief brief.txt   # CSV results plus a text brief
+npx serve public                         # the web app, rule-written narrative</pre>
+    <p>Deploy your own copy: connect the repository to Netlify (no build settings needed) and add an <code>ANTHROPIC_API_KEY</code> environment variable to switch on the AI narrative. Without a key the agent still runs end to end.</p>
+    <h4>Accepted inputs</h4>
+    <div class="tw"><table>
+      <tr><th>Input</th><th>Formats</th><th>Notes</th></tr>
+      <tr><td>Test results</td><td>XLSX, XLS, CSV (also XLSM, ODS, TSV)</td><td>Daily or aggregated rows. One or many experiments per file. Columns are matched by name, for example visitors, users or sessions.</td></tr>
+      <tr><td>Test brief</td><td>Sheet inside the workbook, DOCX, TXT, or the on-screen form</td><td>"Key: value" lines or a two-column table. If no brief is given the report says what was inferred.</td></tr>
+      <tr><td>Output</td><td>DOCX (PDF through Print)</td><td>Same nine sections every run.</td></tr>
+    </table></div>
+    <p>Required columns: variant, visitors, conversions. Optional: test id, date, device, add-to-cart, revenue, bounces, session seconds. Anything missing is reported as a limitation rather than guessed.</p>
+  </div>
+
+  <div class="card">
+    <h3>2. Sample reports <span class="req nice">Good to have</span></h3>
+    <p>All generated by the agent from the supplied or synthetic data, with no manual editing.</p>
+    <div class="tw"><table>
+      <tr><th>Dataset</th><th>Outcome</th><th>Recommendation</th><th>Report</th></tr>
+      <tr><td>EXP-001 Checkout button redesign</td><td>+17.39% lift, p &lt; 0.0001, clean data</td><td>Implement</td><td><a href="reports/EXP-001_Test_Report.docx" download>DOCX</a></td></tr>
+      <tr><td>EXP-002 Homepage hero (3 variants)</td><td>B +4.33%, adjusted p = 0.2312, 35% power</td><td>Retest</td><td><a href="reports/EXP-002_Test_Report.docx" download>DOCX</a></td></tr>
+      <tr><td>EXP-003 Pricing page layout</td><td>-15.47% lift, p &lt; 0.0001</td><td>Iterate</td><td><a href="reports/EXP-003_Test_Report.docx" download>DOCX</a></td></tr>
+      <tr><td>EXP-004 Short sign-up form <b>(data issues)</b></td><td>4 critical and 5 warning flags</td><td>Investigate</td><td><a href="reports/EXP-004_Test_Report.docx" download>DOCX</a></td></tr>
+      <tr><td>Trap dataset <b>(data issues)</b></td><td>+20.91% "winner" on a 60/40 split planned as 50/50</td><td>Investigate</td><td><a href="reports/Trap_Broken_Split_Test_Report.docx" download>DOCX</a></td></tr>
+      <tr><td>Aggregate CSV from the challenge document</td><td>B +10.04%, adjusted p = 0.0106</td><td>Implement</td><td><a href="reports/Illustrative_Aggregate_Test_Report.docx" download>DOCX</a></td></tr>
+    </table></div>
+    <p>What the agent found in EXP-004: three spellings of the variant label, a duplicate row, a row with more conversions than visitors, two missing days for the variant, blank revenue, blank tablet bounces, a 7-day run, low power, and a traffic split of 62.1% / 37.9% against a planned 50/50.</p>
+  </div>
+
+  <div class="card">
+    <h3>3. Architecture overview <span class="req nice">Good to have</span></h3>
+    <p><b>Design rule:</b> the language model never touches a number. Code computes, audits and decides. The model only words the narrative, and its text is checked before it is used.</p>
+    <div class="flow">
+      <div><b>1. Ingest</b>XLSX, CSV, brief. Schema detected by column names.</div>
+      <div><b>2. Audit</b>Ten data-quality checks. Nothing fixed silently.</div>
+      <div><b>3. Analyze</b>Deterministic statistics in code.</div>
+      <div><b>4. Decide</b>Fixed rules, shown as a pass/fail trace.</div>
+      <div class="ai"><b>5. Narrate</b>Claude writes four sections from computed facts only.</div>
+      <div><b>6. Verify</b>Numbers, signs and decision must match, or rules text is used.</div>
+      <div><b>7. Publish</b>Fixed nine-section DOCX with charts.</div>
+    </div>
+    <div class="tw"><table>
+      <tr><th>Component</th><th>Runs in</th><th>Tools and models</th></tr>
+      <tr><td>Analysis engine</td><td>Browser and Node, same file</td><td>Plain JavaScript, no dependencies</td></tr>
+      <tr><td>File parsing</td><td>Browser and Node</td><td>SheetJS</td></tr>
+      <tr><td>Charts</td><td>Browser and Node</td><td>SVG generated by the engine</td></tr>
+      <tr><td>Word renderer</td><td>Browser and Node</td><td>docx library</td></tr>
+      <tr><td>Narrative writer</td><td>Netlify Function</td><td>Claude Haiku through the Anthropic API, temperature 0</td></tr>
+      <tr><td>Hosting</td><td>Netlify from GitHub</td><td>Static site, no build step</td></tr>
+    </table></div>
+    <h4>Data flow and privacy</h4>
+    <ul><li>The uploaded file stays in the browser. Parsing, statistics and the DOCX are all produced on the device.</li><li>Only aggregated, pre-formatted facts (rates, lifts, p-values, flags, brief text) go to the model. No row-level data.</li><li>The API key lives only in the hosting environment.</li></ul>
+    <h4>Statistical methods</h4>
+    <div class="tw"><table>
+      <tr><th>Item</th><th>Method</th></tr>
+      <tr><td>Primary metric and rate metrics</td><td>Two-proportion z-test, two-sided, pooled standard error</td></tr>
+      <tr><td>Lift confidence interval</td><td>Log-ratio (Katz) interval</td></tr>
+      <tr><td>Several variants</td><td>Holm adjustment</td></tr>
+      <tr><td>Revenue per visitor, order value, session time</td><td>Paired t-test on daily values</td></tr>
+      <tr><td>Traffic split</td><td>Chi-square goodness of fit against the planned split</td></tr>
+      <tr><td>Power</td><td>Achieved power, minimum detectable lift, sample needed to confirm</td></tr>
+      <tr><td>Practical significance</td><td>Minimum practical lift, 2% relative by default, configurable</td></tr>
+    </table></div>
+    <p>z-scores, p-values, chi-square and paired t-tests were cross-checked against SciPy and agree to at least 10 significant figures. The same input always produces the same numbers, and each report carries an input fingerprint.</p>
+  </div>
+
+  <div class="card">
+    <h3>4. Demo <span class="req nice">Good to have</span></h3>
+    <p>The live demo is this site. Walkthrough, raw data to final report, under 5 minutes:</p>
+    <ol>
+      <li><b>Load.</b> Agent tab, tap <b>Use hackathon sample data</b>. Four experiments are found and analysed in well under a second.</li>
+      <li><b>Clean winner.</b> Tap EXP-001. The KPI strip shows Implement, +17.39%, p &lt; 0.0001. Watch the agent steps: the AI drafts the narrative, then the number check reports how many of the four sections passed.</li>
+      <li><b>Inconclusive.</b> Tap EXP-002. Three variants, Holm-adjusted p-values, Retest with the sample size needed.</li>
+      <li><b>Messy data.</b> Tap EXP-004. Four critical flags. Scroll to section 8 to see each issue and how it was treated. The agent says Investigate rather than naming a winner.</li>
+      <li><b>The trap.</b> Tap <b>Try the trap</b>. The variant "wins" by +20.91% at p &lt; 0.0001, but the traffic split is broken. Scroll to the decision trace in section 7: significance passes, the data gate fails, the agent refuses to recommend it.</li>
+      <li><b>Brief.</b> Tap an example brief or edit a field, then <b>Apply brief</b>. The report rebuilds with the new overview.</li>
+      <li><b>Output.</b> Tap <b>Download this report (DOCX)</b> and open it. Same nine sections every time.</li>
+    </ol>
+    <p><i>Closing line: most reporting tools tell you who won. This one knows when you should not trust the winner.</i></p>
+  </div>
+
+  <div class="card">
+    <h3>5. Summary note <span class="req nice">Good to have</span></h3>
+    <h4>Approach</h4>
+    <p>Test reporting is manual and its format varies by team. A language model asked to read the data and write the report will produce fluent numbers nobody can trust. We split the job. Deterministic code does everything that must be right: ingestion, a data-quality audit, the statistics and the recommendation. The model does the wording, and its output is checked against the computed facts before it reaches the report. The result is a fixed nine-section Word report with charts, an executive summary, a decision trace and a data-quality log, produced in seconds.</p>
+    <h4>Assumptions</h4>
+    <ul><li>The primary metric is conversions divided by visitors, and visitors are independent between variants.</li><li>The confidence level comes from the brief, 95% if absent. Tests are two-sided.</li><li>A rollout needs practical as well as statistical significance: 2% minimum relative lift by default.</li><li>With daily aggregates only, revenue and time metrics are tested on day-level values.</li><li>Variant labels that differ only in spelling are the same variant, and this is always reported.</li><li>Exact duplicate rows and rows with impossible values are excluded from the analysis and listed in the report.</li></ul>
+    <h4>Limitations</h4>
+    <ul><li>Fixed-horizon frequentist tests only. No sequential or Bayesian analysis, so peeking is not corrected for.</li><li>Device is the only segment analysed, and segment results are exploratory.</li><li>Business projections extrapolate test traffic and are not a forecast.</li><li>AI wording varies slightly between runs. Numbers and structure do not.</li><li>We found no verified internal figure for analyst hours per report, so no time saving is quoted. As an illustration only, at an assumed 3 hours per report every 10 reports automated returns about 30 analyst hours.</li></ul>
+    <h4>Possible next steps</h4>
+    <ul><li>Connect directly to testing and analytics platforms instead of file upload.</li><li>Visitor-level data, variance reduction and sequential testing.</li><li>A portfolio view across experiments and clients, since every report shares one structure.</li><li>House thresholds per client: confidence level, guardrail metrics, minimum test length.</li></ul>
+  </div>
+</section>
 </main>
 <footer>iQuanti AI Hackathon 2026. Synthetic data only.</footer>
 <script src="vendor/xlsx.full.min.js"></script>
