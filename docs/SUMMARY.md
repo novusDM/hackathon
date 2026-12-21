@@ -19,7 +19,7 @@ Analysts lose hours assembling test reports, and a language model asked to "read
 
 ## Limitations
 - Frequentist fixed-horizon tests only; no sequential or Bayesian analysis, so peeking is not corrected for.
-- Device is the only segment analysed, and segment results are exploratory.
+- Segment results (device, user type, region or any other category column) are exploratory and not corrected for multiple comparisons.
 - Business projections extrapolate test traffic and are not a forecast.
 - AI wording varies slightly between runs; numbers and structure do not.
 - Output is DOCX (PDF through the browser print button).

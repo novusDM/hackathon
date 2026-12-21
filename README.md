@@ -44,7 +44,9 @@ Deploy: connect this repo to Netlify. `netlify.toml` sets everything. Add `ANTHR
 | Test brief | A sheet in the workbook, a DOCX or TXT file, or the on-screen form (all fields from section 5.1 of the challenge: name, objective, hypothesis, audience, traffic allocation, variant descriptions, dates, platform, device, region) |
 | Output | DOCX (PDF through the browser print button) |
 
-Required columns: variant, visitors, conversions. Column names are matched by alias (for example visitors, users or sessions). A missing brief or metric is reported, not guessed. The site also has a **Submission pack** tab with every deliverable in one place.
+Shapes it handles (all in `samples/stress/`, run `node test/stress.js samples/stress`): renamed columns and A/B labels, title rows above the header, total rows, weekly data, any segment column (device, user type, region), roll-up rows mixed with detail rows, rate-only files, one column group per variant, one sheet per experiment, semicolon-delimited CSV, junk values, and a 43,800-row file (analysed in about half a second).
+
+Required columns: variant, visitors, conversions (or a conversion rate). Column names are matched by alias (for example visitors, users or sessions). A missing brief or metric is reported, not guessed. The site also has a **Submission pack** tab with every deliverable in one place.
 
 ## Report structure (identical every run)
 
