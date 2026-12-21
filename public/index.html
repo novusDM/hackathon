@@ -5,44 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Reporting Agent</title>
 <style>
-:root{--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--blue:#2563eb;--navy:#0b1736}
+:root{--ink:#2b2c2e;--mut:#6b6d70;--line:#e6e4e1;--bg:#f6f4f1;--card:#fff;--or:#f7941e;--or2:#ffb347;--ch:#58595b;--ch2:#333436}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
-header{background:linear-gradient(135deg,#0b1736,#1e3a8a);color:#fff;padding:22px 18px}
-header h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#c7d2fe;font-size:14px;max-width:760px}
+header{background:radial-gradient(1200px 300px at 85% -40%,rgba(247,148,30,.45),transparent 60%),linear-gradient(135deg,#2b2c2e,#58595b);color:#fff;padding:22px 18px 26px;border-bottom:5px solid var(--or)}
+.hd{max-width:1060px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.logo{background:#fff;border-radius:14px;padding:8px;width:74px;height:74px;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}.logo img{width:100%;height:100%;object-fit:contain;display:block}
+header h1{margin:0;font-size:26px;letter-spacing:-.01em}header h1 span{color:var(--or2)}header p{margin:6px 0 0;color:#e7e5e2;font-size:14px;max-width:720px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 10px;color:#fff;background:rgba(255,255,255,.08)}
 main{max-width:1060px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-h2{font-size:16px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h2{font-size:13px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.09em;color:var(--ch);display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;background:var(--or);color:#2b2c2e;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button,.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:var(--blue);color:#fff}
-button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.5;cursor:default}
-#drop{border:2px dashed #94a3b8;border-radius:10px;padding:18px;text-align:center;color:var(--mut);flex:1;min-width:230px;cursor:pointer}#drop.over{background:#dbeafe;border-color:var(--blue)}
-textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px;margin-top:10px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--or);color:#2b2c2e;transition:transform .08s,box-shadow .15s;box-shadow:0 2px 0 #c96f06}
+button:hover{box-shadow:0 4px 12px rgba(247,148,30,.45)}button:active{transform:translateY(1px)}
+button.ghost{background:#fff;color:var(--ch2);border:1.5px solid var(--ch);box-shadow:none}button:disabled{opacity:.5;cursor:default}
+#drop{border:2px dashed #b9b6b1;border-radius:12px;padding:18px;text-align:center;color:var(--mut);flex:1;min-width:230px;cursor:pointer;background:#fbfaf8}#drop.over,#drop:hover{background:#fff3e2;border-color:var(--or)}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;margin-top:10px}
 .tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.test{border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:#fff}.test.sel{border-color:var(--blue);box-shadow:0 0 0 3px #dbeafe}
+.test{border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#fff;transition:transform .12s,box-shadow .12s}.test:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}.test.sel{border-color:var(--or);box-shadow:0 0 0 4px #fde6c8}
 .test b{display:block;font-size:15px}.test small{color:var(--mut)}
 .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:8px}
 .good{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#991b1b}
-.steps{display:flex;flex-wrap:wrap;gap:8px}.step{flex:1;min-width:132px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--mut);background:#f8fafc}
-.step b{display:block;color:var(--ink);font-size:13px}.step.ok{border-color:#86efac;background:#f0fdf4}.step.run{border-color:#93c5fd;background:#eff6ff}.step.alert{border-color:#fca5a5;background:#fef2f2}
-#report{font-size:14.5px}#report h3{color:#1e3a8a;font-size:19px;margin:26px 0 8px}#report .title{font-size:27px;font-weight:800;margin:0}
-#report .sub{color:var(--mut);font-size:13px;border-bottom:3px solid var(--blue);padding-bottom:10px;margin-bottom:14px}
-.verdict{border-left:8px solid;border-radius:6px;padding:12px 14px;margin:10px 0}.verdict b{display:block;font-size:17px}
-.tw{overflow-x:auto;margin:8px 0 12px}table{border-collapse:collapse;width:100%;font-size:13px}th{background:#1e293b;color:#fff;text-align:left}th,td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top}
-td:first-child{font-weight:600}tr:nth-child(odd) td{background:#f8fafc}tr.hl td{background:#dbeafe;font-weight:700}
+.steps{display:flex;flex-wrap:wrap;gap:8px}.step{flex:1;min-width:132px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--mut);background:#fbfaf8;opacity:0;transform:translateY(6px);animation:pop .35s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.step b{display:block;color:var(--ink);font-size:13px}.step b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#b9b6b1;margin-right:6px}
+.step.ok{border-color:#86efac;background:#f0fdf4}.step.ok b:before{background:#16a34a}.step.run{border-color:var(--or);background:#fff3e2}.step.run b:before{background:var(--or);animation:pulse 1s infinite}.step.alert{border-color:#fca5a5;background:#fef2f2}.step.alert b:before{background:#dc2626}
+@keyframes pulse{50%{opacity:.25}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--ch);border-radius:12px;padding:12px 14px}.kpi.hero{border-top-color:var(--or)}.kpi small{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}.kpi b{font-size:24px;letter-spacing:-.02em}.kpi span{display:block;font-size:12px;color:var(--mut)}
+.kpi b.up{color:#15803d}.kpi b.down{color:#b91c1c}
+#report{font-size:14.5px;border-top:5px solid var(--or)}#report h3{color:var(--ch2);font-size:19px;margin:28px 0 8px;padding-left:10px;border-left:5px solid var(--or)}#report .title{font-size:27px;font-weight:800;margin:0}
+#report .sub{color:var(--mut);font-size:13px;border-bottom:3px solid var(--or);padding-bottom:10px;margin-bottom:14px}
+.verdict{border-left:8px solid;border-radius:8px;padding:12px 14px;margin:10px 0}.verdict b{display:block;font-size:17px}
+.tw{overflow-x:auto;margin:8px 0 12px}table{border-collapse:collapse;width:100%;font-size:13px}th{background:#3f4042;color:#fff;text-align:left}th,td{border:1px solid #d9d6d2;padding:6px 8px;vertical-align:top}
+td:first-child{font-weight:600}tr:nth-child(odd) td{background:#fbfaf8}tr.hl td{background:#fdebd3;font-weight:700}
 td.CRITICAL{background:#fee2e2!important}td.WARNING{background:#fef3c7!important}td.INFO{background:#e0f2fe!important}td.OK{background:#dcfce7!important}
-figure{margin:12px 0;text-align:center}figure svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}figcaption{font-size:12px;color:var(--mut);font-style:italic}
+figure{margin:12px 0;text-align:center}figure svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}figcaption{font-size:12px;color:var(--mut);font-style:italic}
 .note{font-size:13px;color:var(--mut)}.hide{display:none}.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
-li{margin:5px 0}
+li{margin:5px 0}footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 28px}
+@media(max-width:560px){.logo{width:58px;height:58px}header h1{font-size:21px}}
+@media print{header,.card:not(#report),.sticky,footer,.kpis{display:none!important}body{background:#fff}#report{border:0;box-shadow:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Test Reporting Agent</h1>
-  <p>Raw A/B test data in, decision-ready Word report out. Every number is computed by code, every data problem is flagged, and AI wording is only accepted if its numbers match the computed facts.</p>
+  <div class="hd">
+    <div class="logo"><img src="iquanti-logo.png" alt="iQuanti"></div>
+    <div>
+      <h1>Test Reporting <span>Agent</span></h1>
+      <p>Raw A/B test data in, decision-ready Word report out, in seconds.</p>
+      <div class="pills"><span class="pill">Every number computed by code</span><span class="pill">Data problems flagged, never hidden</span><span class="pill">AI wording fact-checked</span></div>
+    </div>
+  </div>
 </header>
 <main>
   <div class="card">
-    <h2>1. Input</h2>
+    <h2><i>1</i>Input</h2>
     <div class="row">
       <div id="drop">Drop or tap to choose a results file (XLSX or CSV). A brief sheet inside the workbook is picked up automatically.</div>
       <button id="sample">Use hackathon sample data</button>
@@ -53,21 +72,23 @@ li{margin:5px 0}
   </div>
 
   <div class="card hide" id="testsCard">
-    <h2>2. Experiments found</h2>
+    <h2><i>2</i>Experiments found</h2>
     <div class="tests" id="tests"></div>
     <div class="row" style="margin-top:12px"><button id="dlAll" class="ghost">Download all reports (DOCX)</button><span class="note" id="aiState"></span></div>
   </div>
 
   <div class="card hide" id="traceCard">
-    <h2>3. Agent run</h2>
+    <h2><i>3</i>Agent run</h2>
     <div class="steps" id="steps"></div>
   </div>
 
   <div class="hide" id="reportWrap">
     <div class="sticky row"><button id="dl">Download this report (DOCX)</button><button id="dlPdf" class="ghost">Print / save as PDF</button><span class="note" id="dlNote"></span></div>
+    <div class="kpis" id="kpis"></div>
     <div class="card" id="report"></div>
   </div>
 </main>
+<footer>iQuanti AI Hackathon 2026. Synthetic data only.</footer>
 <script src="vendor/xlsx.full.min.js"></script>
 <script src="vendor/docx.iife.js"></script>
 <script src="engine.js"></script>

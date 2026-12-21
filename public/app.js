@@ -44,7 +44,9 @@
     const steps = [['ok', 'Ingest', f.nRaw + ' rows, ' + f.variants.length + ' variants' + (f.briefMissing ? ', no brief' : ', brief matched')], [crit ? 'alert' : 'ok', 'Audit data', crit + ' critical, ' + warn + ' warnings'], ['ok', 'Compute stats', f.comps.length + ' comparison(s), ' + f.comps.reduce((s, c) => s + c.secondary.length + c.segments.length, 0) + ' supporting tests'], [crit ? 'alert' : 'ok', 'Decide by rules', TRA.DECISION_TEXT[f.decision]],
       !state.aiEnabled ? ['', 'Narrate', 'Rules (AI off)'] : (!ai || ai.pending ? ['run', 'Narrate', 'AI drafting...'] : (ai.error ? ['alert', 'Narrate', 'AI failed, rules used'] : ['ok', 'Narrate', 'AI draft received'])),
       !state.aiEnabled ? ['', 'Verify numbers', 'Not needed'] : (!ai || ai.pending ? ['run', 'Verify numbers', 'Waiting'] : (ai.error ? ['', 'Verify numbers', 'Skipped'] : [ai.accepted === 4 ? 'ok' : 'alert', 'Verify numbers', ai.accepted + ' of 4 sections passed'])), ['ok', 'Publish', 'DOCX ready']];
-    $('steps').innerHTML = steps.map(s => '<div class="step ' + s[0] + '"><b>' + s[1] + '</b>' + esc(s[2]) + '</div>').join('');
+    $('steps').innerHTML = steps.map((s, i) => '<div class="step ' + s[0] + '" style="animation-delay:' + (state.animated === f.test_id ? 0 : i * 140) + 'ms"><b>' + s[1] + '</b>' + esc(s[2]) + '</div>').join(''); state.animated = f.test_id;
+    const fc = f.comps.find(c => c.variant === f.focus), F = TRA.F;
+    $('kpis').innerHTML = fc && fc.primary ? [['hero', 'Recommendation', TRA.DECISION_TEXT[f.decision], f.focus + ' vs ' + f.control, ''], ['', 'Relative lift', F.spct(fc.primary.lift), F.spct(fc.primary.liftLo) + ' to ' + F.spct(fc.primary.liftHi), crit ? '' : (fc.sigAdj ? (fc.primary.lift > 0 ? 'up' : 'down') : '')], ['', 'p-value', F.p(f.multi ? fc.pAdj : fc.primary.p), fc.sigAdj ? 'Significant at ' + f.confLabel : 'Not significant at ' + f.confLabel, ''], ['', 'Visitors analysed', F.int(f.variants.reduce((s, v) => s + f.agg[v].visitors, 0)), f.nUsed + ' of ' + f.nRaw + ' rows used', ''], ['', 'Data flags', crit + ' critical', warn + ' warnings', crit ? 'down' : '']].map(k => '<div class="kpi ' + k[0] + '"><small>' + k[1] + '</small><b class="' + k[4] + '">' + esc(k[2]) + '</b><span>' + esc(k[3]) + '</span></div>').join('') : '';
     const svgs = TRA.charts(f), blocks = TRA.buildReport(f, narrativeFor(f));
     $('report').innerHTML = blocks.map(b => {
       if (b.type === 'title') return '<p class="title">' + esc(b.text) + '</p><div class="sub">' + esc(b.sub) + '</div>';
@@ -62,7 +64,8 @@
   }
   async function makeDocx(f) {
     const svgs = TRA.charts(f), images = {}; for (const k in svgs) { try { images[k] = await svgToPng(svgs[k]); } catch (e) { /* caption explains absence */ } }
-    const doc = TRAReport.buildDocument(docx, TRA.buildReport(f, narrativeFor(f)), images, { title: 'Test Report ' + f.test_id, testId: f.test_id, fingerprint: f.fingerprint });
+    let logo = null; try { const lb = await (await fetch('iquanti-logo.png')).arrayBuffer(); logo = { data: new Uint8Array(lb), w: 447, h: 447 }; } catch (e) { /* report still builds without a logo */ }
+    const doc = TRAReport.buildDocument(docx, TRA.buildReport(f, narrativeFor(f)), images, { title: 'Test Report ' + f.test_id, testId: f.test_id, fingerprint: f.fingerprint, logo });
     return docx.Packer.toBlob(doc);
   }
   function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }

@@ -18,7 +18,7 @@ const outDir = opt('--out') || 'reports', briefText = opt('--brief') ? fs.readFi
     if (opt('--test') && opt('--test') !== test.test_id) continue;
     const f = TRA.analyze(test, ing.notes), svgs = TRA.charts(f), images = {};
     for (const k in svgs) { const png = new Resvg(svgs[k], { fitTo: { mode: 'width', value: 1800 }, font: { loadSystemFonts: true } }).render(); images[k] = { data: png.asPng(), w: 900, h: 420 }; }
-    const doc = TRAReport.buildDocument(docx, TRA.buildReport(f), images, { title: 'Test Report ' + f.test_id, testId: f.test_id, fingerprint: f.fingerprint });
+    const doc = TRAReport.buildDocument(docx, TRA.buildReport(f), images, { title: 'Test Report ' + f.test_id, testId: f.test_id, fingerprint: f.fingerprint, logo: { data: fs.readFileSync(path.join(__dirname, 'public/iquanti-logo.png')), w: 447, h: 447 } });
     const name = path.join(outDir, f.test_id + '_Test_Report.docx'); fs.writeFileSync(name, await docx.Packer.toBuffer(doc));
     console.log(f.test_id.padEnd(10), TRA.DECISION_TEXT[f.decision].padEnd(20), f.flags.filter(x => x.severity === 'critical').length + ' critical flags', '->', name);
   }

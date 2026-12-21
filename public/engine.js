@@ -399,7 +399,7 @@
   }
 
   /* ---------- charts (SVG, deterministic) ---------- */
-  const COLORS = ['#64748b', '#2563eb', '#f59e0b', '#10b981', '#a855f7'];
+  const COLORS = ['#58595b', '#f7941e', '#2563eb', '#10b981', '#a855f7'];
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   function svgWrap(w, h, title, body) { return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" font-family="Arial, Helvetica, sans-serif"><rect width="' + w + '" height="' + h + '" fill="#ffffff"/><text x="24" y="34" font-size="20" font-weight="bold" fill="#0f172a">' + esc(title) + '</text>' + body + '</svg>'; }
   function niceTicks(lo, hi, n) { const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-12; v += step) t.push(+v.toFixed(10)); return t; }
