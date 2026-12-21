@@ -1,0 +1,10 @@
+Test name: Free shipping banner (synthetic trap dataset)
+Objective: Increase completed purchases
+Hypothesis: A free shipping banner on the cart page will raise checkout completion
+Audience: All cart page visitors
+Variants: Control: no banner | Variant B: free shipping banner
+Planned split: 50/50
+Start date: 2025-11-03
+End date: 2025-11-16
+Primary metric: Conversion rate
+Confidence level: 95%

@@ -6,7 +6,8 @@ AI Hackathon 2026. Raw A/B or multivariate test data in, a standardized, decisio
 
 ## Try it (no setup)
 
-Open the live site, tap **Use hackathon sample data**, pick an experiment, tap **Download this report (DOCX)**.
+Open https://iquantihackathon.netlify.app/, tap **Use hackathon sample data**, pick an experiment, tap **Download this report (DOCX)**.
+Tap **Try the trap** for a synthetic test where the variant "wins" at p < 0.0001 but the traffic split is broken: the agent refuses to recommend it.
 You can also drop in your own XLSX or CSV, with the brief as a sheet in the workbook or pasted as text.
 
 ## Run it yourself
@@ -30,9 +31,9 @@ Deploy: connect this repo to Netlify. `netlify.toml` sets everything. Add `ANTHR
 | Ingest | Reads XLSX or CSV, finds the results table and brief by their columns, accepts a text brief | Code |
 | Audit | Label mismatches, duplicates, impossible values, missing days, missing metrics, out-of-window dates, traffic split mismatch, short duration, low power | Code |
 | Analyze | Lift, two-proportion z-test, confidence intervals, Holm correction for multiple variants, power, paired t-tests for revenue and time metrics, device segments, trend | Code |
-| Decide | Implement, Iterate, Retest or Investigate from fixed rules. Any critical data issue forces Investigate | Code |
+| Decide | Implement, Iterate, Retest or Investigate from fixed rules, shown as a pass/fail decision trace. Any critical data issue forces Investigate. A rollout needs practical as well as statistical significance (default 2% minimum lift, configurable) | Code |
 | Narrate | Executive summary, insights, business impact, next steps | Claude (or rules if no key) |
-| Verify | Every number in the AI text must exist in the computed facts, or that section falls back to rule-written text | Code |
+| Verify | Every number in the AI text must exist in the computed facts with the right sign, and the text may not contradict the decision, or that section falls back to rule-written text | Code |
 | Publish | Fixed nine-section DOCX with charts and a data-quality log | Code |
 
 ## Inputs it accepts

@@ -40,7 +40,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .verdict{border-left:8px solid;border-radius:8px;padding:12px 14px;margin:10px 0}.verdict b{display:block;font-size:17px}
 .tw{overflow-x:auto;margin:8px 0 12px}table{border-collapse:collapse;width:100%;font-size:13px}th{background:#3f4042;color:#fff;text-align:left}th,td{border:1px solid #d9d6d2;padding:6px 8px;vertical-align:top}
 td:first-child{font-weight:600}tr:nth-child(odd) td{background:#fbfaf8}tr.hl td{background:#fdebd3;font-weight:700}
-td.CRITICAL{background:#fee2e2!important}td.WARNING{background:#fef3c7!important}td.INFO{background:#e0f2fe!important}td.OK{background:#dcfce7!important}
+td.CRITICAL{background:#fee2e2!important}td.WARNING{background:#fef3c7!important}td.INFO{background:#e0f2fe!important}td.OK,td.PASS{background:#dcfce7!important}td.FAIL{background:#fee2e2!important}
 figure{margin:12px 0;text-align:center}figure svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}figcaption{font-size:12px;color:var(--mut);font-style:italic}
 .note{font-size:13px;color:var(--mut)}.hide{display:none}.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 li{margin:5px 0}footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 28px}
@@ -68,6 +68,7 @@ li{margin:5px 0}footer{text-align:center;color:var(--mut);font-size:12px;padding
     </div>
     <input type="file" id="file" accept=".xlsx,.xls,.csv" class="hide">
     <textarea id="brief" placeholder="Optional test brief as text, one item per line. Example:&#10;Test name: Checkout button redesign&#10;Hypothesis: A larger button will raise completion&#10;Variants: Control: current button | Variant B: larger button&#10;Planned split: 50/50&#10;Start date: 2025-09-01&#10;End date: 2025-09-28&#10;Confidence level: 95%"></textarea>
+    <div class="row" style="margin-top:10px"><label class="note" for="minlift">Minimum practical lift to recommend rollout (%):</label><input id="minlift" type="number" min="0" step="0.5" value="2" style="width:80px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit"><button id="trap" class="ghost">Try the trap: a "winner" with a broken traffic split</button></div>
     <p class="note" id="status">No file loaded.</p>
   </div>
 

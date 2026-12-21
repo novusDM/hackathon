@@ -12,6 +12,7 @@ Analysts lose hours assembling test reports, and a language model asked to "read
 ## Assumptions
 - The primary metric is conversions divided by visitors. Visitors are independent between variants.
 - The confidence level comes from the brief (95% if absent). Tests are two-sided.
+- A rollout needs practical as well as statistical significance: the default minimum practical lift is 2% relative and is configurable.
 - With daily aggregates only, revenue and time metrics are tested on day-level values.
 - Variant labels that differ only in spelling ("B", "variant_b", "Variant B") are the same variant; this is always reported.
 - Exact duplicate rows and rows with impossible values are excluded from the analysis and listed in the report.
@@ -30,4 +31,4 @@ Analysts lose hours assembling test reports, and a language model asked to "read
 - Let analysts set house thresholds (confidence level, guardrail metrics, minimum test length).
 
 ## Business value
-A manual test report typically takes an analyst a few hours. This produces one in seconds, in the same structure every time, and catches data problems that are easy to miss by eye.
+Test reporting today is manual and the format varies by team. This produces a report in seconds, in one structure, and catches data problems that are easy to miss by eye. We could not find a verified internal figure for analyst hours per report, so we do not quote one. As an illustration only: at an assumed 3 hours per report, every 10 reports automated returns about 30 analyst hours to insight work.

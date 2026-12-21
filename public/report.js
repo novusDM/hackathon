@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const TONE = { good: { fill: 'DCFCE7', ink: '166534' }, warn: { fill: 'FEF3C7', ink: '92400E' }, bad: { fill: 'FEE2E2', ink: '991B1B' } };
-  const SEV = { CRITICAL: 'FEE2E2', WARNING: 'FEF3C7', INFO: 'E0F2FE', OK: 'DCFCE7' };
+  const SEV = { CRITICAL: 'FEE2E2', WARNING: 'FEF3C7', INFO: 'E0F2FE', OK: 'DCFCE7', PASS: 'DCFCE7', FAIL: 'FEE2E2', 'N/A': 'F1F5F9' };
   const W = 9648; // content width in DXA: US Letter with 0.9 inch margins
 
   function buildDocument(docx, blocks, images, meta) {
@@ -25,7 +25,7 @@
       else if (b.type === 'verdict') { const t = TONE[b.tone] || TONE.warn; out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [new TableRow({ children: [new TableCell({ width: { size: W, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: t.fill }, margins: { top: 140, bottom: 140, left: 200, right: 200 }, borders: { top: { style: BorderStyle.SINGLE, size: 4, color: t.ink }, bottom: { style: BorderStyle.SINGLE, size: 4, color: t.ink }, right: { style: BorderStyle.SINGLE, size: 4, color: t.ink }, left: { style: BorderStyle.SINGLE, size: 36, color: t.ink } }, children: [new Paragraph({ spacing: { before: 0, after: 60 }, children: [run(b.label, { bold: true, size: 26, color: t.ink })] }), new Paragraph({ spacing: { before: 0, after: 0 }, children: [run(b.text, { color: t.ink })] })] })] })] })); out.push(new Paragraph({ spacing: { before: 0, after: 80 }, children: [] })); }
       else if (b.type === 'table') { let ws = b.widths.map(p => Math.floor(W * p / 100)); ws[ws.length - 1] += W - ws.reduce((s, x) => s + x, 0); const size = b.small ? 16 : 19;
         const rows = [new TableRow({ tableHeader: true, children: b.head.map((t, i) => cell(t, ws[i], { fill: '3F4042', color: 'FFFFFF', bold: true, size })) })];
-        b.rows.forEach((r, ri) => rows.push(new TableRow({ cantSplit: true, children: b.head.map((_, i) => cell(r[i], ws[i], { size, bold: i === 0 || b.boldRow === ri, fill: b.sev && i === 0 ? SEV[r[0]] : (b.boldRow === ri ? 'FDEBD3' : (ri % 2 ? 'FBFAF8' : undefined)) })) })));
+        b.rows.forEach((r, ri) => rows.push(new TableRow({ cantSplit: true, children: b.head.map((_, i) => cell(r[i], ws[i], { size, bold: i === 0 || b.boldRow === ri, fill: b.sev && (i === 0 || SEV[r[i]] && i === 1) ? SEV[r[i]] : (b.boldRow === ri ? 'FDEBD3' : (ri % 2 ? 'FBFAF8' : undefined)) })) })));
         out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: ws, rows })); out.push(new Paragraph({ spacing: { before: 0, after: 100 }, children: [] })); }
       else if (b.type === 'img') { const im = images && images[b.key]; if (im) { out.push(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 40 }, children: [new ImageRun({ type: 'png', data: im.data, transformation: { width: 620, height: Math.round(620 * im.h / im.w) } })] })); out.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 160 }, children: [run(b.caption, { size: 16, italics: true, color: '475569' })] })); } else out.push(para(b.caption + ' Not available for this dataset.', null, { size: 16, italics: true, color: '475569' })); }
     }

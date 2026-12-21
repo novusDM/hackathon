@@ -15,10 +15,10 @@
       const wb = XLSX.read(buf, { type: 'array' }); return wb.SheetNames.map(n => ({ name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) }));
     });
   }
-  function load(tables, name) {
+  function load(tables, name, briefText) {
     const t0 = performance.now();
     try {
-      const ing = TRA.ingest(tables, $('brief').value); state.facts = ing.tests.map(t => TRA.analyze(t, ing.notes)); state.ai = {}; state.tables = tables; state.name = name;
+      if (briefText != null) $('brief').value = briefText; const ing = TRA.ingest(tables, $('brief').value); const ml = parseFloat($('minlift').value); state.facts = ing.tests.map(t => TRA.analyze(t, ing.notes, { minLift: ml >= 0 ? ml / 100 : 0.02 })); state.ai = {}; state.tables = tables; state.name = name;
       $('status').textContent = name + ': ' + state.facts.length + ' experiment(s), ' + state.facts.reduce((s, f) => s + f.nRaw, 0).toLocaleString() + ' rows, analysed in ' + Math.round(performance.now() - t0) + ' ms.';
       $('testsCard').classList.remove('hide'); renderTests(); select(state.facts[0].test_id);
     } catch (e) { $('status').textContent = 'Could not read this file: ' + e.message; }
@@ -54,7 +54,7 @@
       if (b.type === 'h') return '<h3>' + esc(b.text) + '</h3>';
       if (b.type === 'p') return '<p>' + esc(b.text) + '</p>';
       if (b.type === 'ul' || b.type === 'ol') return '<' + b.type + '>' + b.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</' + b.type + '>';
-      if (b.type === 'table') return '<div class="tw"><table><tr>' + b.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' + b.rows.map((r, ri) => '<tr' + (b.boldRow === ri ? ' class="hl"' : '') + '>' + b.head.map((_, i) => '<td' + (b.sev && i === 0 ? ' class="' + esc(r[0]) + '"' : '') + '>' + esc(r[i]).replace(/\n/g, '<br>') + '</td>').join('') + '</tr>').join('') + '</table></div>';
+      if (b.type === 'table') return '<div class="tw"><table><tr>' + b.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr>' + b.rows.map((r, ri) => '<tr' + (b.boldRow === ri ? ' class="hl"' : '') + '>' + b.head.map((_, i) => '<td' + (b.sev && i < 2 && /^(CRITICAL|WARNING|INFO|OK|PASS|FAIL)$/.test(r[i]) ? ' class="' + esc(r[i]) + '"' : '') + '>' + esc(r[i]).replace(/\n/g, '<br>') + '</td>').join('') + '</tr>').join('') + '</table></div>';
       if (b.type === 'img') return svgs[b.key] ? '<figure>' + svgs[b.key] + '<figcaption>' + esc(b.caption) + '</figcaption></figure>' : '<p class="note">' + esc(b.caption) + ' Not available for this dataset.</p>';
       return '';
     }).join('');
@@ -75,9 +75,11 @@
   $('dl').onclick = () => download(state.facts.find(x => x.test_id === state.sel));
   $('dlAll').onclick = async () => { for (const f of state.facts) { await download(f); await new Promise(r => setTimeout(r, 400)); } };
   $('dlPdf').onclick = () => window.print();
-  $('sample').onclick = () => { $('status').textContent = 'Loading sample...'; fetch('sample/hackathon_raw_test_data.xlsx').then(r => r.arrayBuffer()).then(buf => { const wb = XLSX.read(buf, { type: 'array' }); load(wb.SheetNames.map(n => ({ name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) })), 'Hackathon sample workbook'); }); };
+  $('sample').onclick = () => { $('status').textContent = 'Loading sample...'; fetch('sample/hackathon_raw_test_data.xlsx').then(r => r.arrayBuffer()).then(buf => { const wb = XLSX.read(buf, { type: 'array' }); load(wb.SheetNames.map(n => ({ name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) })), 'Hackathon sample workbook', ''); }); };
   const drop = $('drop'), file = $('file'); drop.onclick = () => file.click(); file.onchange = () => file.files[0] && readFile(file.files[0]).then(t => load(t, file.files[0].name));
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) readFile(f).then(t => load(t, f.name)); };
+  $('minlift').onchange = () => { if (state.tables) load(state.tables, state.name); };
+  $('trap').onclick = () => Promise.all([fetch('sample/trap_results.csv').then(r => r.text()), fetch('sample/trap_brief.txt').then(r => r.text())]).then(([csv, brief]) => load([{ name: 'trap_results.csv', rows: TRA.parseCsv(csv) }], 'Trap dataset (synthetic)', brief));
   $('brief').onchange = () => { if (state.tables) load(state.tables, state.name); };
 })();
