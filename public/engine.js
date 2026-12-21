@@ -364,7 +364,7 @@
 
     if (fc && fc.primary && f.brief.hypothesis) { const verdict = f.critical ? 'cannot be judged until the data issues are resolved' : (fc.sigAdj && fc.primary.lift > 0 ? 'is supported by the data' : (fc.sigAdj ? 'is contradicted by the data' : 'is not proven either way')); let extra = ''; const dev = fc.segments.find(s => new RegExp('\\b' + s.device + '\\b', 'i').test(f.brief.hypothesis)); if (dev) extra = ' The hypothesis singles out ' + dev.device + ', where the lift was ' + F.spct(dev.lift) + ' (p = ' + F.p(dev.p) + ').'; ins.push('Hypothesis ("' + f.brief.hypothesis + '") ' + verdict + '.' + extra); }
     f.comps.forEach(c => { if (!c.primary) return; const p = c.primary;
-      ins.push((c.sigAdj ? (p.lift > 0 ? 'Winner: ' : 'Loser: ') : 'Inconclusive: ') + primarySentence(f, c) + '.');
+      ins.push((f.critical ? 'Measured, but not yet trustworthy: ' : (c.sigAdj ? (p.lift > 0 ? 'Winner: ' : 'Loser: ') : 'Inconclusive: ')) + primarySentence(f, c) + '.');
       const sg = c.secondary.filter(s => s.significant), ns = c.secondary.filter(s => !s.significant);
       if (sg.length) ins.push(c.variant + ' secondary metrics with a significant change: ' + sg.map(s => s.name + ' ' + F.spct(s.lift) + ' (p = ' + F.p(s.p) + ', ' + (s.good ? 'favourable' : 'unfavourable') + ')').join('; ') + '.');
       if (ns.length) ins.push(c.variant + ' secondary metrics with no significant change: ' + ns.map(s => s.name + ' ' + F.spct(s.lift)).join('; ') + '.');
