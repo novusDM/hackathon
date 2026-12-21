@@ -1,0 +1,7 @@
+Test name: Illustrative three-variant test (from the challenge document)
+Objective: Increase conversion rate
+Hypothesis: Variant B or Variant C will convert better than the control
+Audience: All visitors
+Variants: Control (A): current experience | Variant B: alternative one | Variant C: alternative two
+Planned split: 33/33/33
+Confidence level: 95%

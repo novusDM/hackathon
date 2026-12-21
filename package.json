@@ -1,0 +1,27 @@
+{
+  "name": "test-reporting-agent",
+  "version": "1.0.0",
+  "description": "AI Hackathon 2026: Test Reporting Agent",
+  "main": "index.js",
+  "scripts": {
+    "reports": "node cli.js",
+    "test": "node test/smoke.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/novusDM/hackathon.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/novusDM/hackathon/issues"
+  },
+  "homepage": "https://github.com/novusDM/hackathon#readme",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "docx": "^9.18.0",
+    "xlsx": "^0.18.5"
+  },
+  "private": true
+}
