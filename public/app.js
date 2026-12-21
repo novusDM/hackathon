@@ -42,7 +42,7 @@
   function render(f) {
     const ai = state.ai[f.test_id], crit = f.flags.filter(x => x.severity === 'critical').length, warn = f.flags.filter(x => x.severity === 'warning').length;
     const steps = [['ok', 'Ingest', f.nRaw + ' rows, ' + f.variants.length + ' variants' + (f.briefMissing ? ', no brief' : ', brief matched')], [crit ? 'alert' : 'ok', 'Audit data', crit + ' critical, ' + warn + ' warnings'], ['ok', 'Compute stats', f.comps.length + ' comparison(s), ' + f.comps.reduce((s, c) => s + c.secondary.length + c.segments.length, 0) + ' supporting tests'], [crit ? 'alert' : 'ok', 'Decide by rules', TRA.DECISION_TEXT[f.decision]],
-      !state.aiEnabled ? ['', 'Narrate', 'Rules (AI off)'] : (!ai || ai.pending ? ['run', 'Narrate', 'AI drafting...'] : (ai.error ? ['alert', 'Narrate', 'AI failed, rules used'] : ['ok', 'Narrate', 'AI draft received'])),
+      !state.aiEnabled ? ['', 'Narrate', 'Rules (AI off)'] : (!ai || ai.pending ? ['run', 'Narrate', 'AI drafting...'] : (ai.error ? ['alert', 'Narrate', 'AI unavailable, rules used: ' + String(ai.error).slice(0, 140)] : ['ok', 'Narrate', 'AI draft received'])),
       !state.aiEnabled ? ['', 'Verify numbers', 'Not needed'] : (!ai || ai.pending ? ['run', 'Verify numbers', 'Waiting'] : (ai.error ? ['', 'Verify numbers', 'Skipped'] : [ai.accepted === 4 ? 'ok' : 'alert', 'Verify numbers', ai.accepted + ' of 4 sections passed'])), ['ok', 'Publish', 'DOCX ready']];
     $('steps').innerHTML = steps.map((s, i) => '<div class="step ' + s[0] + '" style="animation-delay:' + (state.animated === f.test_id ? 0 : i * 140) + 'ms"><b>' + s[1] + '</b>' + esc(s[2]) + '</div>').join(''); state.animated = f.test_id;
     const fc = f.comps.find(c => c.variant === f.focus), F = TRA.F;

@@ -31,7 +31,7 @@ export default async (req) => {
     for (const m of MODELS) { used = m; r = await fetch(BASE + '/v1/messages', { method: 'POST', signal: ctl.signal,
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: m, max_tokens: 1400, temperature: 0, system: SYSTEM, messages: [{ role: 'user', content: 'FACTS:\n' + JSON.stringify(facts) }] }) });
-      if (r.status !== 404) break; }
+      if (r.status !== 404 && r.status !== 400) break; }
     const data = await r.json();
     if (!r.ok) return json({ error: (data && data.error && data.error.message) || ('model call failed: ' + r.status) });
     const text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
