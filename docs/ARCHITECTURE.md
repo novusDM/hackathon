@@ -33,6 +33,7 @@ flowchart LR
 - The uploaded file never leaves the browser. Parsing, statistics and the DOCX are all produced client-side.
 - Only a compact JSON of aggregated, pre-formatted facts (rates, lifts, p-values, flags, brief text) is sent to the model. No row-level data.
 - The API key lives only in the Netlify environment.
+- Usage analytics (Google Tag Manager) record which buttons are used and simple counts such as number of experiments and rows. No file names, file contents or results are sent.
 
 ## Guardrails
 

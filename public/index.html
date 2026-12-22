@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WBZPQL3S');</script>
+<!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Reporting Agent</title>
 <style>
@@ -58,6 +61,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 28px}
 </style>
 </head>
 <body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WBZPQL3S" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header>
   <div class="hd">
     <div class="logo"><img src="iquanti-logo.png" alt="iQuanti"></div>
@@ -198,7 +202,7 @@ npx serve public                         # the web app, rule-written narrative</
       <tr><td>Hosting</td><td>Netlify from GitHub</td><td>Static site, no build step</td></tr>
     </table></div>
     <h4>Data flow and privacy</h4>
-    <ul><li>The uploaded file stays in the browser. Parsing, statistics and the DOCX are all produced on the device.</li><li>Only aggregated, pre-formatted facts (rates, lifts, p-values, flags, brief text) go to the model. No row-level data.</li><li>The API key lives only in the hosting environment.</li></ul>
+    <ul><li>The uploaded file stays in the browser. Parsing, statistics and the DOCX are all produced on the device.</li><li>Only aggregated, pre-formatted facts (rates, lifts, p-values, flags, brief text) go to the model. No row-level data.</li><li>The API key lives only in the hosting environment.</li><li>Usage analytics (Google Tag Manager) record which buttons are used and simple counts such as number of experiments and rows. No file names, file contents or results are sent.</li></ul>
     <h4>Statistical methods</h4>
     <div class="tw"><table>
       <tr><th>Item</th><th>Method</th></tr>

@@ -5,6 +5,8 @@
   const state = { facts: [], sel: null, ai: {}, aiEnabled: false, aiModel: '', overrides: {} };
   const TONE = { IMPLEMENT: 'good', ITERATE: 'warn', RETEST: 'warn', INVESTIGATE: 'bad' };
   const FN = '/.netlify/functions/narrate';
+  // Usage tracking: action names and counts only. Never file names, file contents or results data.
+  const track = (action, params) => { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: 'tra_' + action }, params || {})); } catch (e) { /* tracking must never break the app */ } };
   const FIELDS = ['test_name', 'objective', 'hypothesis', 'audience', 'planned_split', 'start_date', 'end_date', 'platform', 'device_scope', 'region', 'primary_metric', 'secondary_metrics', 'confidence_level'];
   const PRESETS = {
     checkout: { test_name: 'Checkout button redesign', objective: 'Increase completed purchases', hypothesis: 'A larger, higher-contrast checkout button will raise checkout completion, especially on mobile.', audience: 'All visitors reaching the cart page', planned_split: '50/50', control: 'Current checkout button', variants: 'Variant B: Larger high-contrast button with reassurance text', platform: 'Web, client-side testing tool', device_scope: 'Desktop, mobile and tablet', region: 'United States', primary_metric: 'Conversion rate', secondary_metrics: 'Add-to-cart rate, revenue per visitor, bounce rate, avg. session time', confidence_level: '95%' },
@@ -45,6 +47,7 @@
   }
   async function handleFiles(files) {
     let tables = null, name = '', briefText = null, briefName = '';
+    track('file_uploaded', { tra_file_types: files.map(f => (f.name.split('.').pop() || '').toLowerCase()).join(','), tra_file_count: files.length });
     try {
       for (const file of files) { const buf = await file.arrayBuffer(), ext = (file.name.split('.').pop() || '').toLowerCase();
         if (ext === 'csv' || ext === 'tsv') { let t = new TextDecoder().decode(buf).replace(/^\uFEFF/, ''); if (ext === 'tsv') t = t.split('\n').map(l => l.split('\t').map(c => /[",]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(',')).join('\n'); const rows = TRA.parseCsv(t); const hdr = (rows[0] || []).map(x => String(x || '').toLowerCase()); if (hdr.some(h => /hypothesis|objective/.test(h)) && tables) tables.push({ name: file.name, rows }); else if (hdr.some(h => /hypothesis|objective/.test(h))) { tables = (tables || []).concat([{ name: file.name, rows }]); } else { tables = (tables || []).concat([{ name: file.name, rows }]); name = name || file.name; } }
@@ -69,8 +72,9 @@
       if (state.pending && ing.tests.length === 1) { state.overrides[ing.tests[0].test_id] = state.pending; } state.pending = null;
       state.facts = ing.tests.map(t => { const o = state.overrides[t.test_id]; const test = o ? Object.assign({}, t, { brief: Object.assign({}, t.brief || {}, o) }) : t; return TRA.analyze(test, ing.notes, { minLift: ml >= 0 ? ml / 100 : 0.02 }); });
       $('status').textContent = state.name + ': ' + state.facts.length + ' experiment(s), ' + state.facts.reduce((s, f) => s + f.nRaw, 0).toLocaleString() + ' rows, analysed in ' + Math.round(performance.now() - t0) + ' ms.';
+      if (fresh) track('analysis_complete', { tra_experiments: state.facts.length, tra_rows: state.facts.reduce((s, f) => s + f.nRaw, 0), tra_ms: Math.round(performance.now() - t0) });
       $('testsCard').classList.remove('hide'); select(state.sel && state.facts.some(f => f.test_id === state.sel) ? state.sel : state.facts[0].test_id);
-    } catch (e) { $('status').textContent = 'Could not analyse this file: ' + e.message; }
+    } catch (e) { $('status').textContent = 'Could not analyse this file: ' + e.message; track('analysis_error', { tra_error: String(e.message).slice(0, 80) }); }
   }
   function applyBrief() {
     if (!state.tables) { state.formDirty = true; $('briefNote').textContent = 'Brief saved. It will be applied when you load a results file with one experiment.'; return; }
@@ -90,7 +94,7 @@
   function askAI(f) {
     return fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ facts: f.llmFacts }) }).then(r => r.json()).then(j => {
       if (!j || !j.narrative) return { error: (j && j.error) || 'no response' };
-      if (j.model) { state.aiModel = j.model; aiNote(); } const v = TRA.verifyNarrative(j.narrative, f); return { result: v.accepted ? v : null, checks: v.checks, accepted: v.accepted, model: j.model };
+      if (j.model) { state.aiModel = j.model; aiNote(); } const v = TRA.verifyNarrative(j.narrative, f); track('ai_narrative_checked', { tra_sections_passed: v.accepted }); return { result: v.accepted ? v : null, checks: v.checks, accepted: v.accepted, model: j.model };
     }).catch(e => ({ error: e.message }));
   }
   function render(f) {
@@ -143,5 +147,17 @@
   document.querySelectorAll('[data-preset]').forEach(el => el.onclick = () => { $('briefForm').open = true; fillForm(PRESETS[el.dataset.preset]); state.formDirty = true; if (state.tables && state.sel) applyBrief(); else $('briefNote').textContent = 'Example brief filled in. Dates are left blank and are taken from the data. Load a results file to use it.'; });
   document.querySelectorAll('#briefForm input, #briefForm textarea').forEach(el => el.addEventListener('input', () => { state.formDirty = true; }));
   $('minlift').onchange = () => { if (state.tables) { state.ai = {}; run(); } };
+  const selDecision = () => { const f = state.facts.find(x => x.test_id === state.sel); return f ? { tra_decision: TRA.DECISION_TEXT[f.decision], tra_critical_flags: f.critical } : {}; };
+  $('sample').addEventListener('click', () => track('sample_loaded'));
+  $('trap').addEventListener('click', () => track('trap_loaded'));
+  $('dl').addEventListener('click', () => track('report_downloaded', selDecision()));
+  $('dlAll').addEventListener('click', () => track('all_reports_downloaded', { tra_experiments: state.facts.length }));
+  $('dlPdf').addEventListener('click', () => track('report_printed', selDecision()));
+  $('applyBrief').addEventListener('click', () => track('brief_applied'));
+  $('briefUpload').addEventListener('click', () => track('brief_upload_opened'));
+  $('tests').addEventListener('click', e => { if (e.target.closest('.test')) track('experiment_selected', selDecision()); });
+  document.querySelectorAll('[data-preset]').forEach(el => el.addEventListener('click', () => track('example_brief_used', { tra_preset: el.dataset.preset })));
+  document.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', () => track('tab_opened', { tra_tab: el.dataset.tab })));
+  document.querySelectorAll('#tabSubmit a[download]').forEach(el => el.addEventListener('click', () => track('sample_report_downloaded', { tra_report: el.getAttribute('href').split('/').pop() })));
   document.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === el)); $('tabAgent').classList.toggle('hide', el.dataset.tab !== 'agent'); $('tabSubmit').classList.toggle('hide', el.dataset.tab !== 'submit'); window.scrollTo(0, 0); });
 })();
